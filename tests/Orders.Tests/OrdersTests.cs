@@ -66,6 +66,16 @@ public class OrdersApiTests : IClassFixture<WebApplicationFactory<Program>>
     }
 
     [Fact]
+    public async Task SwaggerEndpoint_ReturnsOrderPaths()
+    {
+        using var response = await _client.GetAsync("/swagger/v1/swagger.json");
+        response.EnsureSuccessStatusCode();
+
+        using var document = System.Text.Json.JsonDocument.Parse(await response.Content.ReadAsStringAsync());
+        Assert.True(document.RootElement.GetProperty("paths").TryGetProperty("/api/orders", out _));
+    }
+
+    [Fact]
     public async Task CreateOrder_ReturnsBadRequest_WhenIdempotencyKeyMissing()
     {
         var request = new CreateOrderRequest("cust-1", "USD", [new OrderItemRequest("SKU-1", "Book", 1, 15m)]);
