@@ -26,5 +26,5 @@ jobs:
         run: |
           docker run -d --name orders-ci-smoke -p 127.0.0.1:8080:8080 orders-starter-api
           trap 'docker logs orders-ci-smoke; docker rm -f orders-ci-smoke >/dev/null 2>&1 || true' EXIT
-          curl --fail --silent --show-error --retry 15 --retry-delay 1 --retry-connrefused http://127.0.0.1:8080/health
+          curl --fail --silent --show-error --retry 25 --retry-delay 1 --retry-all-errors --connect-timeout 2 --max-time 5 --retry-max-time 45 http://127.0.0.1:8080/health
           curl --fail --silent --show-error http://127.0.0.1:8080/swagger/v1/swagger.json | jq -e '.paths["/api/orders"] != null' >/dev/null
